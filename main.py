@@ -22,7 +22,7 @@ import makefun_bars
 SYMBOL = "CBBTC"
 ENTRY_LOOKBACK = 60    # breakout window (bars)
 EXIT_LOOKBACK = 120    # breakdown window (bars)
-TRAIL_STOP_BPS = 300   # trailing stop from peak close while holding
+TRAIL_STOP_BPS = 150   # trailing stop from peak close while holding
 BUY_FRACTION = 1.0     # fraction of cash deployed on entry
 MAX_SLIPPAGE_BPS = 400 # generous: bound on adverse move incl. impact
 
