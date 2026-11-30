@@ -10,14 +10,14 @@ highs = []
 lows = []
 closes = []
 
-in_position = 0
+holding_pos = 0
 peak_close = 0
 trail_stop = 0
 SYMBOL = "CBBTC"
 
 
 def on_batch(state, batch):
-    global highs, lows, closes, in_position, peak_close, trail_stop
+    global highs, lows, closes, holding_pos, peak_close, trail_stop
 
     close = state.close(SYMBOL)
     latest_bar = state.latest.get(SYMBOL)
@@ -46,7 +46,7 @@ def on_batch(state, batch):
     orders = []
 
     # Check if we're in a position
-    if in_position == 0:
+    if holding_pos == 0:
         # No position - check for entry signal
         # Donchian breakout: close > highest high of the PREVIOUS 60 bars
         # (slice excludes the current bar's high, so the breakout can trigger)
@@ -58,12 +58,12 @@ def on_batch(state, batch):
                 "notional_quote_units": str(state.cash),
                 "max_slippage_bps": 400
             })
-            in_position = 1
+            holding_pos = 1
             peak_close = close
             trail_stop = close - close * 150 // 10000  # 150 bps trailing stop
 
     # While in position - check exit signals and update trailing stop
-    if in_position == 1:
+    if holding_pos == 1:
         # Exit condition: close < lowest low of the PREVIOUS 120 bars
         # (slice excludes the current bar's low)
         if close < min(lows[-121:-1]):
@@ -73,7 +73,7 @@ def on_batch(state, batch):
                 "qty": str(state.positions["CBBTC"].qty),
                 "max_slippage_bps": 400
             })
-            in_position = 0
+            holding_pos = 0
         else:
             # Update peak_close and trail_stop on every batch while in position
             if close > peak_close:
